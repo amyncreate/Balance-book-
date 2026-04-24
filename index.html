@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="description" content="Track customer balances for recharge card sellers" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Balance Book" />
+  <title>Recharge Card Balance</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ═══ HEADER ══════════════════════════════════════════════════════════════ -->
+  <header>
+    <div class="header-top">
+      <div class="app-title">Balance <span>Book</span> 📒</div>
+      <div class="header-actions">
+        <button id="btn-refresh" title="Refresh list" aria-label="Refresh">🔄</button>
+        <button id="btn-install" aria-label="Install app" title="Install App">⬇ Install</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ═══ TOTAL CARD ════════════════════════════════════════════════════════ -->
+  <div class="total-card">
+    <div>
+      <div class="total-label">Total Balance Owed</div>
+      <div class="total-amount" id="total-amount">₦0</div>
+    </div>
+    <div class="total-icon">💰</div>
+  </div>
+
+  <!-- ═══ TOOLBAR ═════════════════════════════════════════════════════════════ -->
+  <div class="toolbar">
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input type="search" id="search-input" placeholder="Search person name..." autocomplete="off" />
+    </div>
+    <button id="btn-clear-all" title="Clear all records" aria-label="Clear all">🗑</button>
+  </div>
+
+  <!-- ═══ PEOPLE LIST ══════════════════════════════════════════════════════════ -->
+  <div class="section-header">
+    <span class="section-title">Balance People</span>
+    <span class="count-badge" id="count-badge">0</span>
+  </div>
+
+  <ul id="people-list" aria-label="People with balance"></ul>
+
+  <div id="empty-state">
+    <div class="empty-icon">🧾</div>
+    <div class="empty-title">No balance records yet</div>
+    <div class="empty-sub">Tap "+ Add Balance" below to track your first customer</div>
+  </div>
+
+  <!-- ═══ FAB ══════════════════════════════════════════════════════════════════ -->
+  <button id="btn-add" aria-label="Add balance">➕ Add Balance</button>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       ADD BALANCE MODAL
+  ══════════════════════════════════════════════════════════════════════════ -->
+  <div id="add-modal" class="modal" role="dialog" aria-modal="true">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <span class="modal-title">➕ Add Balance</span>
+      <button class="close-btn" id="add-close" aria-label="Close">✕</button>
+    </div>
+
+    <label class="form-label" for="add-name">Person Name</label>
+    <input class="form-input" id="add-name" type="text"
+           placeholder="e.g. John, Ali, Mama Nkechi..." autocomplete="off" />
+
+    <label class="form-label">Quick Amount</label>
+    <div class="quick-row" id="add-quick-row">
+      <button class="quick-btn" data-val="10">₦10</button>
+      <button class="quick-btn" data-val="20">₦20</button>
+      <button class="quick-btn" data-val="30">₦30</button>
+      <button class="quick-btn" data-val="50">₦50</button>
+      <button class="quick-btn" data-val="100">₦100</button>
+      <button class="quick-btn" data-val="200">₦200</button>
+    </div>
+
+    <div class="divider">or type amount</div>
+    <input class="form-input" id="add-custom" type="number"
+           placeholder="Enter custom amount e.g. 150" min="1" inputmode="numeric" />
+
+    <button class="btn btn-green" id="btn-confirm-add">✅ Add to Balance Book</button>
+  </div>
+  <div class="modal-overlay" id="add-overlay"></div>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       DETAIL MODAL
+  ══════════════════════════════════════════════════════════════════════════ -->
+  <div id="detail-modal" class="modal" role="dialog" aria-modal="true">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <span class="modal-title">👤 Person Detail</span>
+      <button class="close-btn" id="detail-close" aria-label="Close">✕</button>
+    </div>
+
+    <div class="detail-person">
+      <div class="detail-avatar-lg" id="detail-avatar">?</div>
+      <div class="detail-person-name" id="detail-name">—</div>
+      <div class="detail-person-balance" id="detail-balance">₦0</div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tab-row">
+      <button class="tab-btn active" data-tab="add-more">➕ Add Balance</button>
+      <button class="tab-btn" data-tab="part-pay">💵 Part Payment</button>
+    </div>
+
+    <!-- Tab: Add More -->
+    <div id="tab-add-more" class="tab-panel active">
+      <label class="form-label" style="margin-top:14px">Quick Amount</label>
+      <div class="quick-row" id="detail-quick-row">
+        <button class="quick-btn" data-val="10">₦10</button>
+        <button class="quick-btn" data-val="20">₦20</button>
+        <button class="quick-btn" data-val="30">₦30</button>
+        <button class="quick-btn" data-val="50">₦50</button>
+        <button class="quick-btn" data-val="100">₦100</button>
+        <button class="quick-btn" data-val="200">₦200</button>
+      </div>
+      <div class="divider">or type amount</div>
+      <input class="form-input" id="detail-custom" type="number"
+             placeholder="Custom amount..." min="1" inputmode="numeric" />
+      <button class="btn btn-green" id="btn-add-more">➕ Add to Balance</button>
+    </div>
+
+    <!-- Tab: Part Payment -->
+    <div id="tab-part-pay" class="tab-panel">
+      <div class="part-pay-info">
+        <span class="pp-label">Balance left after payment:</span>
+        <span class="pp-remaining" id="pp-remaining">—</span>
+      </div>
+      <label class="form-label" style="margin-top:14px">How Much Dem Pay Now?</label>
+      <div class="quick-row" id="part-quick-row">
+        <button class="quick-btn" data-val="10">₦10</button>
+        <button class="quick-btn" data-val="20">₦20</button>
+        <button class="quick-btn" data-val="30">₦30</button>
+        <button class="quick-btn" data-val="50">₦50</button>
+        <button class="quick-btn" data-val="100">₦100</button>
+        <button class="quick-btn" data-val="200">₦200</button>
+      </div>
+      <div class="divider">or type amount</div>
+      <input class="form-input" id="part-custom" type="number"
+             placeholder="Enter payment amount..." min="1" inputmode="numeric" />
+      <button class="btn btn-blue" id="btn-part-pay">💵 Record Part Payment</button>
+    </div>
+
+    <button class="btn btn-red" id="btn-don-pay">✅ Don Pay — Remove Person</button>
+  </div>
+  <div class="modal-overlay" id="detail-overlay"></div>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       CONFIRM "DON PAY" MODAL
+  ══════════════════════════════════════════════════════════════════════════ -->
+  <div id="confirm-modal" class="confirm-modal" role="dialog" aria-modal="true">
+    <div class="modal-handle"></div>
+    <div class="confirm-body">
+      <div class="confirm-icon">✅</div>
+      <h3>Don Pay?</h3>
+      <p><strong id="confirm-name">—</strong> don pay their full <strong id="confirm-amount">—</strong> balance?<br/>This go remove them from the list.</p>
+    </div>
+    <div class="confirm-actions">
+      <button class="btn-outline" id="confirm-cancel">No, Go Back</button>
+      <button class="btn btn-green" id="confirm-yes">✅ Yes, Done!</button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       CONFIRM "CLEAR ALL" MODAL
+  ══════════════════════════════════════════════════════════════════════════ -->
+  <div id="confirm-modal-clear" class="confirm-modal" role="dialog" aria-modal="true">
+    <div class="modal-handle"></div>
+    <div class="confirm-body">
+      <div class="confirm-icon">🗑</div>
+      <h3>Clear All Records?</h3>
+      <p>This go delete <strong>ALL</strong> balance records.<br/>This action no fit be reversed!</p>
+    </div>
+    <div class="confirm-actions">
+      <button class="btn-outline" id="clear-cancel">No, Keep It</button>
+      <button class="btn btn-red" id="clear-yes">🗑 Yes, Clear All</button>
+    </div>
+  </div>
+
+  <!-- ═══ TOAST ════════════════════════════════════════════════════════════════ -->
+  <div id="toast" role="alert" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
